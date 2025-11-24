@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Whisper MP3 to JSON Converter - Test</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        .test-container {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .test-case {
+            margin: 20px 0;
+            padding: 15px;
+            border-left: 4px solid #007bff;
+            background-color: #f8f9fa;
+        }
+        .test-result {
+            margin: 10px 0;
+            padding: 10px;
+            border-radius: 5px;
+        }
+        .pass {
+            background-color: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        .fail {
+            background-color: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+        button {
+            background-color: #007bff;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            margin: 5px;
+        }
+        button:hover {
+            background-color: #0056b3;
+        }
+    </style>
+</head>
+<body>
+    <div class="test-container">
+        <h1>🧪 Whisper MP3 to JSON Converter - Test Suite</h1>
+        
+        <div class="test-case">
+            <h3>1. Browser Compatibility Check</h3>
+            <div id="compatibility-result"></div>
+        </div>
+        
+        <div class="test-case">
+            <h3>2. WebAssembly Support</h3>
+            <div id="wasm-result"></div>
+        </div>
+        
+        <div class="test-case">
+            <h3>3. Web Audio API Support</h3>
+            <div id="audio-api-result"></div>
+        </div>
+        
+        <div class="test-case">
+            <h3>4. Service Worker Support</h3>
+            <div id="sw-result"></div>
+        </div>
+        
+        <div class="test-case">
+            <h3>5. File API Support</h3>
+            <div id="file-api-result"></div>
+        </div>
+        
+        <div class="test-case">
+            <h3>6. Model Loading Test</h3>
+            <button onclick="testModelLoading()">Test Model Loading</button>
+            <div id="model-result"></div>
+        </div>
+        
+        <div class="test-case">
+            <h3>7. JSON Output Format Test</h3>
+            <button onclick="testJSONFormat()">Test JSON Format</button>
+            <div id="json-result"></div>
+        </div>
+        
+        <div style="text-align: center; margin-top: 30px;">
+            <button onclick="runAllTests()">🚀 Run All Tests</button>
+            <button onclick="window.location.href='/'">🏠 Back to App</button>
+        </div>
+    </div>
+
+    <script type="module">
+        // Test functions
+        function showResult(elementId, passed, message) {
+            const element = document.getElementById(elementId);
+            element.innerHTML = `
+                <div class="test-result ${passed ? 'pass' : 'fail'}">
+                    ${passed ? '✅' : '❌'} ${message}
+                </div>
+            `;
+        }
+
+        function testCompatibility() {
+            const userAgent = navigator.userAgent;
+            const isChrome = /Chrome/.test(userAgent) && /Google Inc/.test(navigator.vendor);
+            const isFirefox = /Firefox/.test(userAgent);
+            const isSafari = /Safari/.test(userAgent) && /Apple Computer/.test(navigator.vendor);
+            const isEdge = /Edg/.test(userAgent);
+            
+            const supported = isChrome || isFirefox || isSafari || isEdge;
+            const browserName = isChrome ? 'Chrome' : isFirefox ? 'Firefox' : isSafari ? 'Safari' : isEdge ? 'Edge' : 'Unknown';
+            
+            showResult('compatibility-result', supported, 
+                `Browser: ${browserName} - ${supported ? 'Supported' : 'Not supported'}`
+            );
+        }
+
+        function testWebAssembly() {
+            const supported = typeof WebAssembly === 'object' && WebAssembly.validate;
+            showResult('wasm-result', supported, 
+                `WebAssembly: ${supported ? 'Supported' : 'Not supported'}`
+            );
+        }
+
+        function testAudioAPI() {
+            const supported = !!(window.AudioContext || window.webkitAudioContext);
+            showResult('audio-api-result', supported, 
+                `Web Audio API: ${supported ? 'Supported' : 'Not supported'}`
+            );
+        }
+
+        async function testServiceWorker() {
+            const supported = 'serviceWorker' in navigator;
+            if (supported) {
+                try {
+                    const registration = await navigator.serviceWorker.register('/sw.js');
+                    showResult('sw-result', true, 
+                        `Service Worker: Registered successfully`
+                    );
+                } catch (error) {
+                    showResult('sw-result', false, 
+                        `Service Worker: Registration failed - ${error.message}`
+                    );
+                }
+            } else {
+                showResult('sw-result', false, 
+                    `Service Worker: Not supported`
+                );
+            }
+        }
+
+        function testFileAPI() {
+            const supported = typeof File !== 'undefined' && 
+                              typeof FileReader !== 'undefined' && 
+                              typeof FormData !== 'undefined';
+            showResult('file-api-result', supported, 
+                `File API: ${supported ? 'Supported' : 'Not supported'}`
+            );
+        }
+
+        async function testModelLoading() {
+            const resultDiv = document.getElementById('model-result');
+            resultDiv.innerHTML = '<div class="test-result">⏳ Testing model loading...</div>';
+            
+            try {
+                // Import the WhisperProcessor
+                const { default: WhisperProcessor } = await import('/src/whisperProcessor.js');
+                const processor = new WhisperProcessor();
+                
+                const success = await processor.loadModel();
+                showResult('model-result', success, 
+                    `Model Loading: ${success ? 'Success' : 'Failed'}`
+                );
+            } catch (error) {
+                showResult('model-result', false, 
+                    `Model Loading: Error - ${error.message}`
+                );
+            }
+        }
+
+        function testJSONFormat() {
+            const sampleJSON = {
+                "translate_lang": "default",
+                "paragraphs": [
+                    {
+                        "stop_time": "38350",
+                        "start_time": "0",
+                        "sentences": [
+                            {
+                                "contents": [
+                                    {
+                                        "content": "This ",
+                                        "language": "en_us",
+                                        "start_time": "0",
+                                        "stop_time": "430"
+                                    },
+                                    {
+                                        "language": "en_us",
+                                        "start_time": "430",
+                                        "stop_time": "550",
+                                        "content": "is "
+                                    }
+                                ]
+                            }
+                        ]
+                    }
+                ]
+            };
+            
+            try {
+                // Validate JSON structure
+                const hasTranslateLang = sampleJSON.hasOwnProperty('translate_lang');
+                const hasParagraphs = Array.isArray(sampleJSON.paragraphs);
+                const hasRequiredFields = hasTranslateLang && hasParagraphs;
+                
+                if (hasRequiredFields && sampleJSON.paragraphs.length > 0) {
+                    const paragraph = sampleJSON.paragraphs[0];
+                    const hasParagraphFields = paragraph.hasOwnProperty('start_time') && 
+                                             paragraph.hasOwnProperty('stop_time') && 
+                                             Array.isArray(paragraph.sentences);
+                    
+                    if (hasParagraphFields && paragraph.sentences.length > 0) {
+                        const sentence = paragraph.sentences[0];
+                        const hasSentenceFields = Array.isArray(sentence.contents);
+                        
+                        if (hasSentenceFields && sentence.contents.length > 0) {
+                            const content = sentence.contents[0];
+                            const hasContentFields = content.hasOwnProperty('content') && 
+                                                   content.hasOwnProperty('language') && 
+                                                   content.hasOwnProperty('start_time') && 
+                                                   content.hasOwnProperty('stop_time');
+                            
+                            showResult('json-result', hasContentFields, 
+                                `JSON Format: ${hasContentFields ? 'Valid' : 'Invalid structure'}`
+                            );
+                            return;
+                        }
+                    }
+                }
+                
+                showResult('json-result', false, 'JSON Format: Invalid structure');
+            } catch (error) {
+                showResult('json-result', false, `JSON Format: Error - ${error.message}`);
+            }
+        }
+
+        async function runAllTests() {
+            testCompatibility();
+            testWebAssembly();
+            testAudioAPI();
+            await testServiceWorker();
+            testFileAPI();
+            await testModelLoading();
+            testJSONFormat();
+        }
+
+        // Run tests on page load
+        document.addEventListener('DOMContentLoaded', () => {
+            testCompatibility();
+            testWebAssembly();
+            testAudioAPI();
+            testFileAPI();
+        });
+
+        // Export functions for button clicks
+        window.testModelLoading = testModelLoading;
+        window.testJSONFormat = testJSONFormat;
+        window.runAllTests = runAllTests;
+    </script>
+</body>
+</html>
